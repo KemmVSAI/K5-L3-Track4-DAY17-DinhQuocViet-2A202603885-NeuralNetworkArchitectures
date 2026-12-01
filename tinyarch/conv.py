@@ -19,7 +19,16 @@ def conv2d(x, w, b, padding=1):
       3. reshape về (B, C_out, H_out, W_out), với H_out = H + 2*padding - k + 1
     """
     # TODO-2 (conv2d): write your code here (see README).
-    raise NotImplementedError("TODO-2 (conv2d)")
+    """
+    Unfold biến ảnh thành các cột (B, C_in*k*k, L); nhân cùng một kernel với MỌI cột = weight sharing.
+    """
+    k = w.shape[-1]
+    cols = F.unfold(x, k, padding=padding)              # (B, C_in*k*k, L)
+    out = w.reshape(w.shape[0], -1) @ cols              # (C_out, C_in*k*k) @ (B, C_in*k*k, L) -> (B, C_out, L)
+    out = out + b[:, None]                              # (C_out, 1) broadcast trên L
+    H_out = x.shape[2] + 2 * padding - k + 1
+    W_out = x.shape[3] + 2 * padding - k + 1
+    return out.reshape(x.shape[0], w.shape[0], H_out, W_out)
 
 
 class MyConv2d(nn.Module):

@@ -9,7 +9,14 @@ def attention(q, k, v):
     q, k, v: (batch, heads, tokens, d_head). Returns (batch, heads, tokens, d_head).
     """
     # TODO-A (attention): write your code here (see README).
-    raise NotImplementedError("TODO-A (attention)")
+    """
+    Scaled dot-product attention: softmax(q k^T / sqrt(d_head)) v.
+    Chia sqrt(d) để dot-product không lớn dần theo chiều d (variance của q·k là d).
+    """
+    d = q.shape[-1]
+    scores = q @ k.transpose(-2, -1) / math.sqrt(d)     # (B, h, T, T): mỗi token chấm điểm mọi token
+    weights = torch.softmax(scores, dim=-1)             # phân phối attention trên các token
+    return weights @ v                                  # (B, h, T, dh): tổng có trọng số của V
 
 
 class SelfAttention(nn.Module):

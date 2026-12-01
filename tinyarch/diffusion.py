@@ -25,13 +25,29 @@ class Schedule:
 def q_sample(x0, t, noise, sched):
     """Forward process: jump straight to step t.  x_t = sqrt(abar_t) x0 + sqrt(1 - abar_t) eps."""
     # TODO-D1 (forward noising): write your code here (see README).
-    raise NotImplementedError("TODO-D1 (forward noising)")
+    """
+    Forward process nhảy thẳng tới bước t: x_t = sqrt(abar_t)·x0 + sqrt(1-abar_t)·eps.
+    t = 0 cho gần như ảnh gốc; t = T cho gần như nhiễu Gaussian chuẩn.
+    """
+    abar_t = sched.abar.to(x0.device)[t]                # (B,) abar tại mỗi ảnh's t riêng
+    sqrt_abar = abar_t[:, None, None, None].sqrt()
+    sqrt_om = (1 - abar_t)[:, None, None, None].sqrt()
+    return sqrt_abar * x0 + sqrt_om * noise
 
 
 def diffusion_loss(model, x0, sched):
     """DDPM 'simple' loss: pick a random t, add noise, ask the network which noise was added."""
     # TODO-D2 (training loss): write your code here (see README).
-    raise NotImplementedError("TODO-D2 (training loss)")
+    """
+    DDPM 'simple' loss: chọn t ngẫu nhiên cho mỗi ảnh, nhiễu hóa x0 thành x_t,
+    bảo mạng dự đoán chính nhiễu đã thêm vào, lấy MSE.
+    """
+    B = x0.shape[0]
+    t = torch.randint(0, sched.T, (B,), device=x0.device)
+    noise = torch.randn_like(x0)
+    x_t = q_sample(x0, t, noise, sched)
+    eps_pred = model(x_t, t)
+    return F.mse_loss(eps_pred, noise)
 
 
 def time_embedding(t, dim):

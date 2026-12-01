@@ -59,4 +59,16 @@ def random_shift(x, max_px=2):
     if max_px <= 0:
         return x
     # TODO-3 (random_shift): write your code here (see README).
-    raise NotImplementedError("TODO-3 (random_shift)")
+    """
+    Dịch MỖI ảnh một (dx, dy) ngẫu nhiên trong [-max_px, max_px]: pad màu nền quanh ảnh,
+    rồi crop lại ô 28x28 tại vị trí ngẫu nhiên riêng cho từng ảnh.
+    """
+    bg = (0 - MEAN) / STD
+    padded = F.pad(x, (max_px, max_px, max_px, max_px), value=bg)   # (B, 1, 28+2m, 28+2m)
+    B = x.shape[0]
+    top = torch.randint(0, 2 * max_px + 1, (B,))
+    left = torch.randint(0, 2 * max_px + 1, (B,))
+    out = torch.empty_like(x)
+    for i in range(B):
+        out[i] = padded[i, :, top[i]:top[i] + 28, left[i]:left[i] + 28]
+    return out
